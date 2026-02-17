@@ -1,0 +1,1378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>C's Ice Cream & Deli – Mira Mesa, San Diego</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Oswald:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    /* ===== RESET & VARIABLES ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cream:    #FDF6E3;
+      --warm-white: #FFF9F0;
+      --mustard:  #D4820A;
+      --mustard-light: #F2A12E;
+      --red:      #C0392B;
+      --red-dark: #96231A;
+      --brown:    #3D2B1F;
+      --brown-light: #6B4A35;
+      --green:    #2D6A4F;
+      --green-light: #52B788;
+      --black:    #1A1008;
+      --shadow:   rgba(61,43,31,0.18);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Libre Baskerville', serif;
+      background: var(--cream);
+      color: var(--brown);
+      overflow-x: hidden;
+    }
+
+    /* ===== NOISE TEXTURE OVERLAY ===== */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.5;
+    }
+
+    /* ===== NAV ===== */
+    nav {
+      background: var(--red);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 3px 12px rgba(0,0,0,0.35);
+    }
+
+    .nav-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+    }
+
+    .nav-logo {
+      font-family: 'Playfair Display', serif;
+      font-weight: 900;
+      font-size: 1.5rem;
+      color: var(--cream);
+      text-decoration: none;
+      letter-spacing: -0.5px;
+      padding: 14px 0;
+      line-height: 1.1;
+    }
+
+    .nav-logo span { color: var(--mustard-light); }
+
+    .nav-links {
+      display: flex;
+      gap: 0;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-family: 'Oswald', sans-serif;
+      font-size: 0.85rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--cream);
+      text-decoration: none;
+      padding: 20px 18px;
+      display: block;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .nav-links a:hover, .nav-links a.active {
+      background: var(--red-dark);
+      color: var(--mustard-light);
+    }
+
+    /* ===== PAGES ===== */
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* ===== HERO ===== */
+    .hero {
+      background: var(--brown);
+      min-height: 88vh;
+      display: flex;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-pattern {
+      position: absolute;
+      inset: 0;
+      background-image:
+        repeating-linear-gradient(
+          45deg,
+          transparent,
+          transparent 40px,
+          rgba(212,130,10,0.06) 40px,
+          rgba(212,130,10,0.06) 41px
+        ),
+        repeating-linear-gradient(
+          -45deg,
+          transparent,
+          transparent 40px,
+          rgba(212,130,10,0.06) 40px,
+          rgba(212,130,10,0.06) 41px
+        );
+    }
+
+    .hero-stripe {
+      position: absolute;
+      right: 0;
+      top: 0;
+      bottom: 0;
+      width: 42%;
+      background: var(--red);
+      clip-path: polygon(15% 0, 100% 0, 100% 100%, 0% 100%);
+    }
+
+    .hero-content {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 80px 24px;
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: center;
+    }
+
+    .hero-tag {
+      font-family: 'Oswald', sans-serif;
+      font-size: 0.75rem;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--mustard-light);
+      margin-bottom: 16px;
+    }
+
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(3rem, 6vw, 5.5rem);
+      font-weight: 900;
+      color: var(--cream);
+      line-height: 1.0;
+      margin-bottom: 12px;
+    }
+
+    .hero-title em {
+      font-style: italic;
+      color: var(--mustard-light);
+    }
+
+    .hero-subtitle {
+      font-size: 1rem;
+      color: rgba(253,246,227,0.7);
+      line-height: 1.7;
+      max-width: 420px;
+      margin-bottom: 36px;
+    }
+
+    .hero-since {
+      display: inline-block;
+      border: 1px solid rgba(253,246,227,0.2);
+      padding: 6px 16px;
+      border-radius: 2px;
+      font-family: 'Oswald', sans-serif;
+      font-size: 0.7rem;
+      letter-spacing: 3px;
+      color: rgba(253,246,227,0.5);
+      text-transform: uppercase;
+      margin-bottom: 32px;
+    }
+
+    .hero-buttons { display: flex; gap: 14px; flex-wrap: wrap; }
+
+    .btn {
+      font-family: 'Oswald', sans-serif;
+      font-size: 0.85rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 14px 28px;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--mustard);
+      color: var(--brown);
+    }
+    .btn-primary:hover { background: var(--mustard-light); transform: translateY(-2px); box-shadow: 0 6px 20px rgba(212,130,10,0.4); }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--cream);
+      border: 2px solid rgba(253,246,227,0.4);
+    }
+    .btn-outline:hover { border-color: var(--cream); background: rgba(253,246,227,0.08); }
+
+    .hero-card {
+      background: var(--cream);
+      padding: 40px;
+      position: relative;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+      animation: fadeInRight 0.8s ease 0.2s both;
+    }
+
+    @keyframes fadeInRight {
+      from { opacity: 0; transform: translateX(30px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    .hero-card::before {
+      content: '';
+      position: absolute;
+      top: -8px; left: -8px;
+      right: 8px; bottom: 8px;
+      border: 2px solid var(--mustard);
+      pointer-events: none;
+    }
+
+    .card-label {
+      font-family: 'Oswald', sans-serif;
+      font-size: 0.7rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--red);
+      margin-bottom: 16px;
+    }
+
+    .hours-table { width: 100%; border-collapse: collapse; }
+    .hours-table td {
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(61,43,31,0.08);
+      font-size: 0.92rem;
+    }
+    .hours-table td:last-child { text-align: right; font-weight: 700; }
+    .hours-table tr:last-child td { border-bottom: none; }
+
+    .card-divider {
+      border: none;
+      border-top: 2px dashed rgba(61,43,31,0.12);
+      margin: 20px 0;
+    }
+
+    .card-contact a {
+      display: block;
+      color: var(--brown);
+      text-decoration: none;
+      font-size: 0.95rem;
+      margin-bottom: 6px;
+      transition: color 0.2s;
+    }
+    .card-contact a:hover { color: var(--red); }
+
+    /* ===== SECTION STYLES ===== */
+    .section {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 80px 24px;
+    }
+
+    .section-label {
+      font-family: 'Oswald', sans-serif;
+      font-size: 0.7rem;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--red);
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 900;
+      color: var(--brown);
+      line-height: 1.1;
+      margin-bottom: 20px;
+    }
+
+    .section-title em { font-style: italic; color: var(--red); }
+
+    .section-lead {
+      font-size: 1.05rem;
+      color: var(--brown-light);
+      line-height: 1.8;
+      max-width: 640px;
+      margin-bottom: 48px;
+    }
+
+    /* ===== DIVIDER BANNER ===== */
+    .banner {
+      background: var(--red);
+      padding: 20px 0;
+      overflow: hidden;
+    }
+
+    .banner-track {
+      display: flex;
+      gap: 0;
+      animation: scroll 22s linear infinite;
+      width: max-content;
+    }
+
+    .banner-item {
+      font-family: 'Oswald', sans-serif;
+      font-size: 0.8rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--cream);
+      padding: 0 32px;
+      white-space: nowrap;
+    }
+
+    .banner-item .dot { color: var(--mustard-light); margin-right: 32px; }
+
+    @keyframes scroll {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+
+    /* ===== MENU CARDS ===== */
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1px;
+      background: rgba(61,43,31,0.1);
+      border: 1px solid rgba(61,43,31,0.1);
+      margin-bottom: 32px;
+    }
+
+    .menu-item {
+      background: var(--warm-white);
+      padding: 28px 24px;
+      transition: background 0.2s;
+    }
+
+    .menu-item:hover { background: #FFF5E0; }
+
+    .menu-item-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--brown);
+      margin-bottom: 8px;
+    }
+
+    .menu-item-desc {
+      font-size: 0.82rem;
+      color: var(--brown-light);
+      line-height: 1.6;
+    }
+
+    /* ===== CATEGORY TABS ===== */
+    .menu-tabs {
+      display: flex;
+      gap: 0;
+      margin-bottom: 32px;
+      border-bottom: 2px solid rgba(61,43,31,0.1);
+    }
+
+    .menu-tab {
+      font-family: 'Oswald', sans-serif;
+      font-size: 0.78rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 14px 22px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--brown-light);
+      border-bottom: 2px solid transparent;
+      margin-bottom: -2px;
+      transition: all 0.2s;
+    }
+
+    .menu-tab:hover { color: var(--red); }
+    .menu-tab.active { color: var(--red); border-bottom-color: var(--red); font-weight: 600; }
+
+    .menu-section { display: none; }
+    .menu-section.active { display: block; }
+
+    /* ===== ICE CREAM HIGHLIGHTS ===== */
+    .icecream-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      margin-bottom: 32px;
+    }
+
+    .icecream-card {
+      background: var(--brown);
+      color: var(--cream);
+      padding: 32px 24px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .icecream-card::after {
+      content: '';
+      position: absolute;
+      bottom: -20px; right: -20px;
+      width: 80px; height: 80px;
+      background: rgba(212,130,10,0.15);
+      border-radius: 50%;
+    }
+
+    .icecream-icon { font-size: 2.4rem; margin-bottom: 14px; }
+    .icecream-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .icecream-desc { font-size: 0.8rem; color: rgba(253,246,227,0.65); line-height: 1.6; }
+
+    /* ===== ABOUT ===== */
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: center;
+    }
+
+    .about-visual {
+      position: relative;
+    }
+
+    .about-badge {
+      width: 240px;
+      height: 240px;
+      background: var(--red);
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto;
+      box-shadow: 0 20px 60px rgba(192,57,43,0.35);
+    }
+
+    .badge-year {
+      font-family: 'Playfair Display', serif;
+      font-size: 4rem;
+      font-weight: 900;
+      color: var(--cream);
+      line-height: 1;
+    }
+
+    .badge-text {
+      font-family: 'Oswald', sans-serif;
+      font-size: 0.7rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: rgba(253,246,227,0.7);
+    }
+
+    .about-rings {
+      position: absolute;
+      inset: -20px;
+      border-radius: 50%;
+      border: 2px dashed rgba(212,130,10,0.3);
+      width: 280px;
+      height: 280px;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    .stat-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-top: 40px;
+    }
+
+    .stat {
+      padding: 20px;
+      border-left: 3px solid var(--mustard);
+    }
+
+    .stat-number {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.2rem;
+      font-weight: 900;
+      color: var(--brown);
+      line-height: 1;
+    }
+
+    .stat-label {
+      font-family: 'Oswald', sans-serif;
+      font-size: 0.7rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--brown-light);
+      margin-top: 4px;
+    }
+
+    /* ===== CATERING PAGE ===== */
+    .catering-hero {
+      background: var(--green);
+      padding: 80px 24px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .catering-hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        90deg,
+        transparent,
+        transparent 60px,
+        rgba(255,255,255,0.03) 60px,
+        rgba(255,255,255,0.03) 61px
+      );
+    }
+
+    .catering-hero-inner { position: relative; z-index: 1; max-width: 700px; margin: 0 auto; }
+
+    .catering-hero .section-label { color: var(--green-light); }
+
+    .catering-hero .section-title {
+      color: var(--cream);
+      font-size: clamp(2.5rem, 5vw, 4rem);
+    }
+
+    .catering-hero .section-title em { color: var(--mustard-light); }
+
+    .catering-hero .section-lead { color: rgba(253,246,227,0.75); margin: 0 auto 40px; max-width: 560px; }
+
+    /* ===== CATERING PACKAGES ===== */
+    .packages-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 24px;
+      margin-bottom: 60px;
+    }
+
+    .package-card {
+      background: var(--warm-white);
+      border: 1px solid rgba(61,43,31,0.1);
+      overflow: hidden;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .package-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 40px var(--shadow);
+    }
+
+    .package-card.featured {
+      border-color: var(--mustard);
+      position: relative;
+    }
+
+    .package-badge {
+      position: absolute;
+      top: 0; right: 0;
+      background: var(--mustard);
+      color: var(--brown);
+      font-family: 'Oswald', sans-serif;
+      font-size: 0.65rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 6px 14px;
+    }
+
+    .package-header {
+      background: var(--brown);
+      padding: 28px 24px;
+    }
+
+    .package-card.featured .package-header { background: var(--green); }
+
+    .package-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--cream);
+      margin-bottom: 4px;
+    }
+
+    .package-size {
+      font-family: 'Oswald', sans-serif;
+      font-size: 0.75rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: rgba(253,246,227,0.55);
+    }
+
+    .package-body { padding: 24px; }
+
+    .package-includes {
+      list-style: none;
+      margin-bottom: 20px;
+    }
+
+    .package-includes li {
+      font-size: 0.88rem;
+      color: var(--brown);
+      padding: 7px 0;
+      border-bottom: 1px solid rgba(61,43,31,0.07);
+      padding-left: 20px;
+      position: relative;
+    }
+
+    .package-includes li::before {
+      content: '✓';
+      position: absolute;
+      left: 0;
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    .package-note {
+      font-size: 0.78rem;
+      color: var(--brown-light);
+      font-style: italic;
+      margin-top: 12px;
+    }
+
+    /* ===== CATERING ADD-ONS ===== */
+    .addons-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 48px;
+    }
+
+    .addon-card {
+      background: var(--brown);
+      padding: 20px;
+      text-align: center;
+      transition: background 0.2s;
+    }
+
+    .addon-card:hover { background: var(--brown-light); }
+
+    .addon-icon { font-size: 1.8rem; margin-bottom: 10px; }
+    .addon-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 0.95rem;
+      color: var(--cream);
+      font-weight: 700;
+    }
+    .addon-desc { font-size: 0.75rem; color: rgba(253,246,227,0.55); margin-top: 4px; }
+
+    /* ===== FORM ===== */
+    .catering-form-wrap {
+      background: var(--brown);
+      padding: 48px;
+      max-width: 700px;
+      margin: 0 auto;
+    }
+
+    .form-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.8rem;
+      color: var(--cream);
+      margin-bottom: 8px;
+    }
+
+    .form-subtitle {
+      font-size: 0.88rem;
+      color: rgba(253,246,227,0.55);
+      margin-bottom: 32px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group.full { grid-column: 1 / -1; }
+
+    label {
+      display: block;
+      font-family: 'Oswald', sans-serif;
+      font-size: 0.7rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: rgba(253,246,227,0.6);
+      margin-bottom: 8px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(253,246,227,0.15);
+      color: var(--cream);
+      padding: 12px 16px;
+      font-family: 'Libre Baskerville', serif;
+      font-size: 0.9rem;
+      transition: border-color 0.2s;
+      outline: none;
+      -webkit-appearance: none;
+    }
+
+    select { cursor: pointer; }
+    select option { background: var(--brown); color: var(--cream); }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--mustard-light);
+    }
+
+    textarea { resize: vertical; min-height: 100px; }
+
+    .form-submit {
+      width: 100%;
+      margin-top: 8px;
+    }
+
+    .form-note {
+      font-size: 0.78rem;
+      color: rgba(253,246,227,0.4);
+      text-align: center;
+      margin-top: 14px;
+    }
+
+    /* ===== FOOTER ===== */
+    footer {
+      background: var(--black);
+      padding: 48px 24px;
+      text-align: center;
+    }
+
+    .footer-inner {
+      max-width: 700px;
+      margin: 0 auto;
+    }
+
+    .footer-logo {
+      font-family: 'Playfair Display', serif;
+      font-weight: 900;
+      font-size: 1.8rem;
+      color: var(--cream);
+      margin-bottom: 8px;
+    }
+
+    .footer-logo span { color: var(--mustard-light); }
+
+    .footer-tagline {
+      font-size: 0.82rem;
+      color: rgba(253,246,227,0.4);
+      margin-bottom: 28px;
+    }
+
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+
+    .footer-links a {
+      font-family: 'Oswald', sans-serif;
+      font-size: 0.72rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: rgba(253,246,227,0.4);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .footer-links a:hover { color: var(--mustard-light); }
+
+    .footer-copy {
+      font-size: 0.75rem;
+      color: rgba(253,246,227,0.2);
+    }
+
+    /* ===== CONTACT PAGE ===== */
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+    }
+
+    .contact-info-block {
+      margin-bottom: 32px;
+    }
+
+    .contact-info-block h3 {
+      font-family: 'Oswald', sans-serif;
+      font-size: 0.72rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--red);
+      margin-bottom: 10px;
+    }
+
+    .contact-info-block p, .contact-info-block a {
+      font-size: 1.05rem;
+      color: var(--brown);
+      line-height: 1.7;
+      text-decoration: none;
+    }
+
+    .contact-info-block a:hover { color: var(--red); }
+
+    .map-placeholder {
+      background: var(--brown);
+      height: 340px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .map-placeholder p {
+      font-family: 'Oswald', sans-serif;
+      font-size: 0.72rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: rgba(253,246,227,0.45);
+    }
+
+    .map-placeholder .map-icon { font-size: 2.4rem; }
+
+    .map-btn {
+      margin-top: 12px;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 768px) {
+      .hero-content { grid-template-columns: 1fr; gap: 40px; }
+      .hero-stripe { display: none; }
+      .about-grid { grid-template-columns: 1fr; }
+      .icecream-grid { grid-template-columns: 1fr; }
+      .contact-grid { grid-template-columns: 1fr; }
+      .form-row { grid-template-columns: 1fr; }
+      .catering-form-wrap { padding: 28px; }
+      .nav-links a { padding: 16px 12px; font-size: 0.75rem; }
+    }
+
+    /* ===== ANIMATIONS ===== */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .fade-up { animation: fadeUp 0.6s ease both; }
+    .fade-up-2 { animation: fadeUp 0.6s ease 0.15s both; }
+    .fade-up-3 { animation: fadeUp 0.6s ease 0.3s both; }
+  </style>
+</head>
+<body>
+
+<!-- ===== NAV ===== -->
+<nav>
+  <div class="nav-inner">
+    <a class="nav-logo" href="#" onclick="showPage('home')">
+      C's <span>Ice Cream</span> & Deli
+    </a>
+    <ul class="nav-links">
+      <li><a href="#" onclick="showPage('home')" id="nav-home" class="active">Home</a></li>
+      <li><a href="#" onclick="showPage('menu')" id="nav-menu">Menu</a></li>
+      <li><a href="#" onclick="showPage('catering')" id="nav-catering">Catering</a></li>
+      <li><a href="#" onclick="showPage('about')" id="nav-about">About</a></li>
+      <li><a href="#" onclick="showPage('contact')" id="nav-contact">Contact</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- ===== HOME PAGE ===== -->
+<div id="page-home" class="page active">
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-pattern"></div>
+    <div class="hero-stripe"></div>
+    <div class="hero-content">
+      <div class="fade-up">
+        <p class="hero-tag">Family Owned Since 1989 &nbsp;·&nbsp; Mira Mesa, San Diego</p>
+        <h1 class="hero-title">Sandwiches.<br><em>Ice Cream.</em><br>Community.</h1>
+        <p class="hero-subtitle">A Mira Mesa neighborhood staple for over 35 years. Real deli, real ingredients, real hospitality.</p>
+        <div class="hero-buttons">
+          <a class="btn btn-primary" href="#" onclick="showPage('menu')">See Our Menu</a>
+          <a class="btn btn-outline" href="#" onclick="showPage('catering')">Catering Info</a>
+        </div>
+      </div>
+      <div class="hero-card fade-up-2">
+        <p class="card-label">Hours & Location</p>
+        <table class="hours-table">
+          <tr><td>Monday – Friday</td><td>9:00 am – 4:00 pm</td></tr>
+          <tr><td>Saturday</td><td>10:30 am – 4:00 pm</td></tr>
+          <tr><td>Sunday</td><td>Closed</td></tr>
+          <tr><td>Holidays</td><td>Closed</td></tr>
+        </table>
+        <hr class="card-divider">
+        <div class="card-contact">
+          <a href="tel:8585780162">📞 (858) 578-0162</a>
+          <a href="#">📍 9969 Mira Mesa Blvd. #4, San Diego, CA 92131</a>
+          <a href="https://www.doordash.com" target="_blank">🛵 Order on DoorDash</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Banner Ticker -->
+  <div class="banner">
+    <div class="banner-track">
+      <span class="banner-item"><span class="dot">✦</span>Made Fresh Daily</span>
+      <span class="banner-item"><span class="dot">✦</span>Real Deli Meats</span>
+      <span class="banner-item"><span class="dot">✦</span>Handcrafted Sandwiches</span>
+      <span class="banner-item"><span class="dot">✦</span>Ice Cream Treats</span>
+      <span class="banner-item"><span class="dot">✦</span>Catering Available</span>
+      <span class="banner-item"><span class="dot">✦</span>Root Beer Floats</span>
+      <span class="banner-item"><span class="dot">✦</span>Family Owned Since 1989</span>
+      <span class="banner-item"><span class="dot">✦</span>Made Fresh Daily</span>
+      <span class="banner-item"><span class="dot">✦</span>Real Deli Meats</span>
+      <span class="banner-item"><span class="dot">✦</span>Handcrafted Sandwiches</span>
+      <span class="banner-item"><span class="dot">✦</span>Ice Cream Treats</span>
+      <span class="banner-item"><span class="dot">✦</span>Catering Available</span>
+      <span class="banner-item"><span class="dot">✦</span>Root Beer Floats</span>
+      <span class="banner-item"><span class="dot">✦</span>Family Owned Since 1989</span>
+    </div>
+  </div>
+
+  <!-- Menu Preview -->
+  <div class="section">
+    <p class="section-label">What We're Known For</p>
+    <h2 class="section-title">Fan <em>Favorites</em></h2>
+    <p class="section-lead">From towering deli sandwiches to hot fudge sundaes, there's something for everyone at C's.</p>
+    <div class="menu-grid">
+      <div class="menu-item">
+        <p class="menu-item-name">Roast Beef Artichoke</p>
+        <p class="menu-item-desc">Roast beef on a french roll with provolone cheese, artichoke hearts mayo, tomatoes and onions.</p>
+      </div>
+      <div class="menu-item">
+        <p class="menu-item-name">Chicken Cordon Bleu</p>
+        <p class="menu-item-desc">Breaded chicken breast, melted swiss, heated ham, italian spiced bread crumbs on toasted onion roll.</p>
+      </div>
+      <div class="menu-item">
+        <p class="menu-item-name">Pepperoni Roaster</p>
+        <p class="menu-item-desc">Real deli pepperoni, oven roasted turkey, asiago cheese all melted on a french roll.</p>
+      </div>
+      <div class="menu-item">
+        <p class="menu-item-name">C's Club</p>
+        <p class="menu-item-desc">Triple-decker with turkey, crispy bacon and your choice of bread with everything on it.</p>
+      </div>
+      <div class="menu-item">
+        <p class="menu-item-name">Hot Fudge Sundae</p>
+        <p class="menu-item-desc">Double scoop of vanilla ice cream covered in rich hot fudge. Topped with whipped cream, nuts and a cherry.</p>
+      </div>
+      <div class="menu-item">
+        <p class="menu-item-name">Root Beer Float</p>
+        <p class="menu-item-desc">Classic house-made root beer float – creamy, fizzy, and absolutely worth it.</p>
+      </div>
+    </div>
+    <a class="btn btn-primary" href="#" onclick="showPage('menu')">View Full Menu</a>
+  </div>
+
+  <!-- CTA Catering -->
+  <section style="background: var(--brown); padding: 72px 24px; text-align: center;">
+    <div style="max-width: 620px; margin: 0 auto;">
+      <p class="section-label" style="color: var(--mustard-light);">Planning an Event?</p>
+      <h2 style="font-family:'Playfair Display',serif; font-size: clamp(2rem,4vw,3rem); color: var(--cream); margin-bottom: 16px;">We Cater <em style="font-style:italic; color: var(--mustard-light);">Any Occasion</em></h2>
+      <p style="font-size: 1rem; color: rgba(253,246,227,0.65); line-height: 1.8; margin-bottom: 36px;">Office lunches, birthday parties, graduations, team events — let C's handle the food so you can enjoy the moment.</p>
+      <a class="btn btn-primary" href="#" onclick="showPage('catering')">Learn About Catering</a>
+    </div>
+  </section>
+
+</div>
+
+<!-- ===== MENU PAGE ===== -->
+<div id="page-menu" class="page">
+  <div class="section">
+    <p class="section-label">What We Serve</p>
+    <h1 class="section-title">Our <em>Menu</em></h1>
+    <p class="section-lead">Everything is made fresh to order. Sandwiches on your choice of bread, with the works — or just the way you like it.</p>
+
+    <div class="menu-tabs">
+      <button class="menu-tab active" onclick="showMenuTab('sandwiches', this)">Sandwiches</button>
+      <button class="menu-tab" onclick="showMenuTab('icecream', this)">Ice Cream</button>
+      <button class="menu-tab" onclick="showMenuTab('breakfast', this)">Breakfast & Bagels</button>
+    </div>
+
+    <!-- Sandwiches -->
+    <div class="menu-section active" id="tab-sandwiches">
+      <div class="menu-grid">
+        <div class="menu-item"><p class="menu-item-name">The Italian</p><p class="menu-item-desc">Genoa, Mortadella & Cappicola salamis with provolone. Vinegar & oil, lettuce, tomato, onion, pepperoncinis.</p></div>
+        <div class="menu-item"><p class="menu-item-name">The Avocado</p><p class="menu-item-desc">Avocado, swiss, american, sprouts and cucumbers on whole wheat with everything on it.</p></div>
+        <div class="menu-item"><p class="menu-item-name">The Reuben</p><p class="menu-item-desc">Hot corned beef, sauerkraut, swiss on toasted rye with thousand island and mustard.</p></div>
+        <div class="menu-item"><p class="menu-item-name">C's Club</p><p class="menu-item-desc">Triple-decker turkey, crispy bacon on your choice of bread — everything on it.</p></div>
+        <div class="menu-item"><p class="menu-item-name">Caesar Chicken</p><p class="menu-item-desc">Chicken breast, avocado, aged parmesan on a french roll with caesar dressing.</p></div>
+        <div class="menu-item"><p class="menu-item-name">Turkey Dijon</p><p class="menu-item-desc">Thin sliced turkey, crispy bacon on sourdough with dijon mustard and everything on it.</p></div>
+        <div class="menu-item"><p class="menu-item-name">The BLTT</p><p class="menu-item-desc">BLT with hot thin sliced turkey, cheddar cheese and mayo on sourdough.</p></div>
+        <div class="menu-item"><p class="menu-item-name">Monte Cristo</p><p class="menu-item-desc">Ham & wine cured salami, blue marbled jack, black forest ham on sourdough — toasted to perfection.</p></div>
+        <div class="menu-item"><p class="menu-item-name">Chicken Parm</p><p class="menu-item-desc">Chicken parm with spicy marinara on a toasted french roll, mayo, tomatoes and onions.</p></div>
+        <div class="menu-item"><p class="menu-item-name">Roast Beef Artichoke</p><p class="menu-item-desc">Roast beef, provolone, artichoke hearts mayo, tomatoes and onions on a french roll.</p></div>
+        <div class="menu-item"><p class="menu-item-name">Hot Pastrami</p><p class="menu-item-desc">Hot pastrami on toasted french roll with melted swiss, dijon mustard and everything on it.</p></div>
+        <div class="menu-item"><p class="menu-item-name">Pepperoni Roaster</p><p class="menu-item-desc">Deli pepperoni, oven roasted turkey, asiago cheese melted on a french roll. Mayo, tomatoes, onions.</p></div>
+        <div class="menu-item"><p class="menu-item-name">Chicken Cordon Bleu</p><p class="menu-item-desc">Breaded chicken breast, swiss, heated ham, italian breadcrumbs on toasted onion roll.</p></div>
+        <div class="menu-item"><p class="menu-item-name">Three Cheese</p><p class="menu-item-desc">Swiss, american and provolone on a french roll with everything on it. Or choose your three.</p></div>
+        <div class="menu-item"><p class="menu-item-name">Chicken Salad Italian</p><p class="menu-item-desc">Famous chicken salad, italian dry salami & provolone on a french roll with italian dressing.</p></div>
+      </div>
+      <p style="font-size:0.85rem; color: var(--brown-light); font-style: italic;">Bread choices: Sourdough, French Roll, Squaw, Whole Wheat, White, Swirled Rye, Onion Roll or Wrap. Add avocado +$1.25, cheese +$1.25, sprouts +$0.75, artichoke hearts +$0.95.</p>
+    </div>
+
+    <!-- Ice Cream -->
+    <div class="menu-section" id="tab-icecream">
+      <div class="icecream-grid">
+        <div class="icecream-card"><div class="icecream-icon">🍨</div><p class="icecream-name">Hot Fudge Sundae</p><p class="icecream-desc">Double scoop vanilla, rich hot fudge, whipped cream, nuts & cherry.</p></div>
+        <div class="icecream-card"><div class="icecream-icon">🍺</div><p class="icecream-name">Root Beer Float</p><p class="icecream-desc">The classic. House root beer over creamy vanilla ice cream.</p></div>
+        <div class="icecream-card"><div class="icecream-icon">🥤</div><p class="icecream-name">Root Beer Freeze</p><p class="icecream-desc">Blended root beer and ice cream — thick, cold, and iconic.</p></div>
+        <div class="icecream-card"><div class="icecream-icon">🍦</div><p class="icecream-name">Scoops</p><p class="icecream-desc">Single or double scoop in a cup or cone. Ask about today's flavors.</p></div>
+        <div class="icecream-card"><div class="icecream-icon">🫧</div><p class="icecream-name">Cream Soda Float</p><p class="icecream-desc">Cream soda meets vanilla ice cream. Refreshingly different.</p></div>
+        <div class="icecream-card"><div class="icecream-icon">☕</div><p class="icecream-name">Coffee Drinks</p><p class="icecream-desc">Espresso, lattes, and more. The perfect pairing with your sandwich.</p></div>
+      </div>
+      <p style="font-size:0.85rem; color: var(--brown-light); font-style: italic;">Also featuring Sarsi Sarsaparilla, imported ginger ales, and specialty craft sodas. Ask about seasonal specials.</p>
+    </div>
+
+    <!-- Breakfast -->
+    <div class="menu-section" id="tab-breakfast">
+      <div class="menu-grid">
+        <div class="menu-item"><p class="menu-item-name">Bagel & Cream Cheese</p><p class="menu-item-desc">Fresh bagel with your choice of cream cheese spread. Plain, everything, sesame, and more.</p></div>
+        <div class="menu-item"><p class="menu-item-name">Bagel Sandwich</p><p class="menu-item-desc">Egg, cheese and your choice of meat on a toasted bagel. The morning starter.</p></div>
+        <div class="menu-item"><p class="menu-item-name">Coffee & Pastry</p><p class="menu-item-desc">Hot coffee or espresso paired with a fresh baked pastry from the case.</p></div>
+        <div class="menu-item"><p class="menu-item-name">Lox & Bagel</p><p class="menu-item-desc">Smoked salmon, cream cheese, capers, red onion and tomato on your choice of bagel.</p></div>
+      </div>
+      <p style="font-size:0.85rem; color: var(--brown-light); font-style: italic;">Breakfast served Monday–Friday 9am opening, Saturday from 10:30am. Items may vary.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== CATERING PAGE ===== -->
+<div id="page-catering" class="page">
+
+  <div class="catering-hero">
+    <div class="catering-hero-inner">
+      <p class="section-label">Catering by C's</p>
+      <h1 class="section-title">Feed Your <em>Crowd</em>,<br>The C's Way</h1>
+      <p class="section-lead">Fresh, handcrafted deli sandwiches and ice cream treats delivered to your event. Perfect for offices, parties, meetings, and celebrations.</p>
+      <a class="btn" style="background: var(--mustard); color: var(--brown);" href="#catering-form" onclick="document.getElementById('catering-form').scrollIntoView({behavior:'smooth'})">Request a Quote</a>
+    </div>
+  </div>
+
+  <div class="section">
+    <p class="section-label">Catering Packages</p>
+    <h2 class="section-title">Simple, <em>Generous</em> Packages</h2>
+    <p class="section-lead">All packages include our fresh-baked breads, premium deli meats and cheeses, and signature condiments. Minimum 24-hour advance notice required.</p>
+
+    <div class="packages-grid">
+      <div class="package-card">
+        <div class="package-header">
+          <p class="package-name">Office Starter</p>
+          <p class="package-size">Serves 10–15 People</p>
+        </div>
+        <div class="package-body">
+          <ul class="package-includes">
+            <li>Choice of 3 sandwich varieties</li>
+            <li>Assorted breads (french rolls, sourdough, whole wheat)</li>
+            <li>Condiments & napkins included</li>
+            <li>Serves 10–15 people</li>
+            <li>Ready for pickup or local delivery</li>
+          </ul>
+          <p class="package-note">Great for team lunches and small office gatherings.</p>
+        </div>
+      </div>
+
+      <div class="package-card featured">
+        <div class="package-badge">Most Popular</div>
+        <div class="package-header">
+          <p class="package-name">Party Spread</p>
+          <p class="package-size">Serves 20–30 People</p>
+        </div>
+        <div class="package-body">
+          <ul class="package-includes">
+            <li>Choice of 5 sandwich varieties</li>
+            <li>Full bread & wrap selection</li>
+            <li>Condiment station with all the fixings</li>
+            <li>Add-on ice cream treats available</li>
+            <li>Serves 20–30 people</li>
+            <li>Delivery available in Mira Mesa & surrounding areas</li>
+          </ul>
+          <p class="package-note">Perfect for birthdays, graduations, and celebrations.</p>
+        </div>
+      </div>
+
+      <div class="package-card">
+        <div class="package-header">
+          <p class="package-name">Corporate Event</p>
+          <p class="package-size">Serves 30+ People</p>
+        </div>
+        <div class="package-body">
+          <ul class="package-includes">
+            <li>Fully custom sandwich selection</li>
+            <li>Full bread, wrap & bagel options</li>
+            <li>Full condiment & garnish setup</li>
+            <li>Ice cream sundae or float bar add-on</li>
+            <li>Serves 30+ people (scalable)</li>
+            <li>Priority scheduling & delivery</li>
+          </ul>
+          <p class="package-note">Custom quotes for large corporate events. Call us to discuss.</p>
+        </div>
+      </div>
+    </div>
+
+    <p class="section-label">Add-Ons</p>
+    <h2 class="section-title">Sweet <em>Extras</em></h2>
+    <p class="section-lead">Make it a full spread with our ice cream and drink add-ons — everyone loves a sundae bar.</p>
+
+    <div class="addons-grid">
+      <div class="addon-card"><p class="addon-icon">🍨</p><p class="addon-name">Sundae Bar</p><p class="addon-desc">Hot fudge, toppings & scoops for the whole group</p></div>
+      <div class="addon-card"><p class="addon-icon">🍺</p><p class="addon-name">Root Beer Floats</p><p class="addon-desc">The classic C's float — crowd favorite</p></div>
+      <div class="addon-card"><p class="addon-icon">🥤</p><p class="addon-name">Craft Sodas</p><p class="addon-desc">Sarsi, cream soda, ginger ale & more</p></div>
+      <div class="addon-card"><p class="addon-icon">☕</p><p class="addon-name">Coffee Service</p><p class="addon-desc">Hot coffee & espresso drinks for the morning crowd</p></div>
+      <div class="addon-card"><p class="addon-icon">🥯</p><p class="addon-name">Bagel Platter</p><p class="addon-desc">Assorted bagels with cream cheese spreads</p></div>
+      <div class="addon-card"><p class="addon-icon">🥗</p><p class="addon-name">Sides & Chips</p><p class="addon-desc">Chips, pickles, and seasonal sides to round it out</p></div>
+    </div>
+
+    <!-- Catering Form -->
+    <div id="catering-form">
+      <div class="catering-form-wrap">
+        <p class="form-title">Request a Quote</p>
+        <p class="form-subtitle">Fill this out and we'll get back to you within one business day. Or call us directly at (858) 578-0162.</p>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="fname">First Name</label>
+            <input type="text" id="fname" placeholder="Jane">
+          </div>
+          <div class="form-group">
+            <label for="lname">Last Name</label>
+            <input type="text" id="lname" placeholder="Smith">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" placeholder="jane@email.com">
+          </div>
+          <div class="form-group">
+            <label for="phone">Phone</label>
+            <input type="tel" id="phone" placeholder="(619) 000-0000">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="event-date">Event Date</label>
+            <input type="date" id="event-date">
+          </div>
+          <div class="form-group">
+            <label for="guest-count">Estimated Guest Count</label>
+            <input type="number" id="guest-count" placeholder="25">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="package">Package Interest</label>
+            <select id="package">
+              <option value="">Select a package...</option>
+              <option>Office Starter (10–15 people)</option>
+              <option>Party Spread (20–30 people)</option>
+              <option>Corporate Event (30+ people)</option>
+              <option>Custom / Not Sure Yet</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="event-type">Event Type</label>
+            <select id="event-type">
+              <option value="">Select type...</option>
+              <option>Office / Work Lunch</option>
+              <option>Birthday Party</option>
+              <option>Graduation</option>
+              <option>Corporate Meeting</option>
+              <option>Wedding / Rehearsal</option>
+              <option>Community / School Event</option>
+              <option>Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group full">
+          <label for="notes">Additional Notes</label>
+          <textarea id="notes" placeholder="Any dietary needs, special requests, delivery details, or questions..."></textarea>
+        </div>
+        <button class="btn btn-primary form-submit" onclick="submitForm()">Send Catering Request</button>
+        <p class="form-note">By submitting, you agree to be contacted by C's Ice Cream & Deli regarding your request. We don't share your info with anyone.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ABOUT PAGE ===== -->
+<div id="page-about" class="page">
+  <div class="section">
+    <div class="about-grid">
+      <div>
+        <p class="section-label">Our Story</p>
+        <h1 class="section-title">A Mira Mesa <em>Institution</em></h1>
+        <p class="section-lead">Since 1989, C's Ice Cream & Deli has been serving the Mira Mesa community out of the same little strip mall on Mira Mesa Blvd. Three-plus decades of handcrafted sandwiches, ice cream treats, and the kind of hospitality that keeps people coming back for 20 years straight.</p>
+        <p style="font-size: 0.95rem; color: var(--brown); line-height: 1.9; margin-bottom: 20px;">We're a family-owned business and proud of it. Every sandwich is made to order. Every customer is a neighbor. The music is always good, the place is always clean, and the food is always exactly what you wanted.</p>
+        <p style="font-size: 0.95rem; color: var(--brown); line-height: 1.9;">Whether you're a first-timer or a regular who's been coming since the 90s — welcome home.</p>
+        <div class="stat-row">
+          <div class="stat">
+            <p class="stat-number">35+</p>
+            <p class="stat-label">Years in Business</p>
+          </div>
+          <div class="stat">
+            <p class="stat-number">4.9★</p>
+            <p class="stat-label">Google Rating</p>
+          </div>
+          <div class="stat">
+            <p class="stat-number">15+</p>
+            <p class="stat-label">Sandwich Options</p>
+          </div>
+          <div class="stat">
+            <p class="stat-number">1</p>
+            <p class="stat-label">Family. One Team.</p>
+          </div>
+        </div>
+      </div>
+      <div class="about-visual">
+        <div class="about-badge">
+          <p class="badge-year">1989</p>
+          <p class="badge-text">Established</p>
+        </div>
+        <div class="about-rings"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="banner">
+    <div class="banner-track">
+      <span class="banner-item"><span class="dot">✦</span>Mira Mesa Proud</span>
+      <span class="banner-item"><span class="dot">✦</span>Family Run</span>
+      <span class="banner-item"><span class="dot">✦</span>Community Staple</span>
+      <span class="banner-item"><span class="dot">✦</span>Made With Care</span>
+      <span class="banner-item"><span class="dot">✦</span>Est. 1989</span>
+      <span class="banner-item"><span class="dot">✦</span>San Diego's Deli</span>
+      <span class="banner-item"><span class="dot">✦</span>Mira Mesa Proud</span>
+      <span class="banner-item"><span class="dot">✦</span>Family Run</span>
+      <span class="banner-item"><span class="dot">✦</span>Community Staple</span>
+      <span class="banner-item"><span class="dot">✦</span>Made With Care</span>
+      <span class="banner-item"><span class="dot">✦</span>Est. 1989</span>
+      <span class="banner-item"><span class="dot">✦</span>San Diego's Deli</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===== CONTACT PAGE ===== -->
+<div id="page-contact" class="page">
+  <div class="section">
+    <p class="section-label">Get in Touch</p>
+    <h1 class="section-title">Find <em>Us</em></h1>
+    <div class="contact-grid">
+      <div>
+        <div class="contact-info-block">
+          <h3>Address</h3>
+          <p>9969 Mira Mesa Blvd. #4<br>San Diego, CA 92131</p>
+        </div>
+        <div class="contact-info-block">
+          <h3>Phone</h3>
+          <a href="tel:8585780162">(858) 578-0162</a>
+        </div>
+        <div class="contact-info-block">
+          <h3>Hours</h3>
+          <p>Mon – Fri: 9:00 am – 4:00 pm<br>Saturday: 10:30 am – 4:00 pm<br>Sunday & Holidays: Closed</p>
+        </div>
+        <div class="contact-info-block">
+          <h3>Online Ordering</h3>
+          <a href="https://www.doordash.com" target="_blank">Order on DoorDash →</a><br>
+          <a href="https://www.grubhub.com" target="_blank">Order on GrubHub →</a>
+        </div>
+        <div class="contact-info-block">
+          <h3>Social</h3>
+          <a href="https://www.instagram.com/cs_deli/" target="_blank">@cs_deli on Instagram →</a>
+        </div>
+        <div style="margin-top: 32px;">
+          <a class="btn btn-primary" href="#" onclick="showPage('catering')">Request Catering</a>
+        </div>
+      </div>
+      <div>
+        <div class="map-placeholder">
+          <p class="map-icon">📍</p>
+          <p>9969 Mira Mesa Blvd. #4</p>
+          <p>San Diego, CA 92131</p>
+          <a class="btn btn-primary map-btn" href="https://maps.google.com/?q=C's+Ice+Cream+%26+Deli+9969+Mira+Mesa+Blvd+San+Diego+CA" target="_blank">Open in Google Maps</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <div class="footer-inner">
+    <p class="footer-logo">C's <span>Ice Cream</span> & Deli</p>
+    <p class="footer-tagline">Mira Mesa's favorite deli since 1989</p>
+    <nav class="footer-links">
+      <a href="#" onclick="showPage('home')">Home</a>
+      <a href="#" onclick="showPage('menu')">Menu</a>
+      <a href="#" onclick="showPage('catering')">Catering</a>
+      <a href="#" onclick="showPage('about')">About</a>
+      <a href="#" onclick="showPage('contact')">Contact</a>
+    </nav>
+    <p class="footer-copy">© 2025 C's Ice Cream & Deli · 9969 Mira Mesa Blvd. #4, San Diego, CA 92131 · (858) 578-0162</p>
+  </div>
+</footer>
+
+<script>
+  function showPage(name) {
+    // Hide all pages
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    // Show target
+    document.getElementById('page-' + name).classList.add('active');
+    // Update nav
+    document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+    const navEl = document.getElementById('nav-' + name);
+    if (navEl) navEl.classList.add('active');
+    // Scroll top
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    return false;
+  }
+
+  function showMenuTab(tabName, btn) {
+    document.querySelectorAll('.menu-section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.menu-tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('tab-' + tabName).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  function submitForm() {
+    const name = document.getElementById('fname').value.trim();
+    const email = document.getElementById('email').value.trim();
+    if (!name || !email) {
+      alert('Please fill in your name and email to continue.');
+      return;
+    }
+    alert("Thanks, " + name + "! We've received your catering request and will be in touch within one business day. You can also call us directly at (858) 578-0162.");
+    // Reset form
+    ['fname','lname','email','phone','event-date','guest-count','package','event-type','notes']
+      .forEach(id => { document.getElementById(id).value = ''; });
+  }
+</script>
+</body>
+</html>
